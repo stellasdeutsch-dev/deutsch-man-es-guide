@@ -1,5 +1,5 @@
 /* ============================================================
-   STELLAS — man & es
+   STELLAS: man & es
    ============================================================ */
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,6 +56,7 @@ if (HAS_IO && !reduce) {
   document.querySelectorAll('[data-rv]').forEach((el, i) => {
     el.style.transitionDelay = (Math.min(i % 5, 4) * 0.06) + 's';
     io.observe(el);
+    el.addEventListener('transitionend', () => { el.style.transitionDelay = ''; }, { once: true });
   });
 }
 
@@ -84,41 +85,6 @@ const ioCount = new IntersectionObserver((entries) => {
 if (HAS_IO) document.querySelectorAll('[data-count]').forEach(el => ioCount.observe(el));
 else document.querySelectorAll('[data-count]').forEach(animateCount);
 
-/* ---------- bars + donut ---------- */
-function fillNow(el){
-  if (el.dataset.w) el.style.width = el.dataset.w + '%';
-  if (el.dataset.arc) {
-    const c = 2 * Math.PI * el.r.baseVal.value;
-    el.style.strokeDasharray = `${c * parseFloat(el.dataset.arc)} ${c}`;
-  }
-}
-const ioFill = new IntersectionObserver((entries) => {
-  entries.forEach(e => {
-    if (!e.isIntersecting) return;
-    setTimeout(() => fillNow(e.target), 150);
-    ioFill.unobserve(e.target);
-  });
-}, { threshold: 0.4 });
-document.querySelectorAll('[data-w],[data-arc]').forEach(el => HAS_IO ? ioFill.observe(el) : fillNow(el));
-
-/* ---------- videos: play only when visible ---------- */
-function tryPlay(v){
-  if (v.readyState >= 2) { v.play().catch(() => {}); return; }
-  v.preload = 'auto';
-  v.addEventListener('loadeddata', () => {
-    if (v.dataset.visible === '1') v.play().catch(() => {});
-  }, { once: true });
-  v.load();
-}
-const ioVid = new IntersectionObserver((entries) => {
-  entries.forEach(e => {
-    const v = e.target;
-    if (e.isIntersecting) { v.dataset.visible = '1'; tryPlay(v); }
-    else { v.dataset.visible = '0'; v.pause(); }
-  });
-}, { threshold: 0.2, rootMargin: '150px 0px' });
-if (HAS_IO) document.querySelectorAll('video[data-autoplay]').forEach(v => ioVid.observe(v));
-
 /* ============================================================
    WORD ORDER MACHINE
    ============================================================ */
@@ -128,7 +94,7 @@ const WO = [
       { t: 'Viele Autos', k: '' },
       { t: 'fahren', k: 'v' }
     ],
-    verdict: '<b>Работает, но звучит сухо.</b> Подлежащее на первом месте, глагол на втором. Всё правильно — просто плоско, как строчка из учебника.'
+    verdict: '<b>Работает, но звучит сухо.</b> Подлежащее на первом месте, глагол на втором. Всё правильно, просто плоско, как строчка из учебника.'
   },
   {
     slots: [
@@ -136,7 +102,7 @@ const WO = [
       { t: 'fahren', k: 'v' },
       { t: 'viele Autos', k: '' }
     ],
-    verdict: '<b>Инверсия разрешена.</b> Первое место занял <i>hier</i> — обстоятельство. Глагол честно остался вторым, подлежащее уехало назад. Так говорят живые люди.'
+    verdict: '<b>Инверсия разрешена.</b> Первое место занял <i>hier</i>, обстоятельство. Глагол честно остался вторым, подлежащее уехало назад. Так говорят живые люди.'
   },
   {
     slots: [
@@ -144,7 +110,7 @@ const WO = [
       { t: 'fahren', k: 'v' },
       { t: 'viele Autos', k: '' }
     ],
-    verdict: '<b>А теперь фокус.</b> Обстоятельства нет, а первое место пустовать не может. Ставим <i>es</i>. Оно не переводится и ничего не значит — просто держит место, чтобы глагол остался вторым.'
+    verdict: '<b>А теперь фокус.</b> Обстоятельства нет, а первое место пустовать не может. Ставим <i>es</i>. Оно не переводится и ничего не значит. Просто держит место, чтобы глагол остался вторым.'
   }
 ];
 
@@ -188,49 +154,49 @@ const QUESTIONS = [
     q: '___ sagt, dass das Wetter morgen schön wird.',
     o: ['Man', 'Es', 'Einem'],
     a: 0,
-    f: 'Есть действие «говорить», значит нужен деятель — пусть и невидимый. Это <b>man</b>. Es здесь не подойдёт: погода погодой, но говорит всё-таки кто-то.'
+    f: 'Есть действие “говорить”, значит нужен деятель, пусть и невидимый. Это <b>man</b>. Es здесь не подойдёт: погода погодой, но говорит всё-таки кто-то.'
   },
   {
     q: '___ regnet den ganzen Tag.',
     o: ['Man', 'Es', 'Einen'],
     a: 1,
-    f: 'Дождь никто не делает. Деятеля нет и быть не может — значит безличное <b>es</b>. Дословно: «оно дождит».'
+    f: 'Дождь никто не делает. Деятеля нет и быть не может, значит безличное <b>es</b>. Дословно: “оно дождит”.'
   },
   {
     q: 'Wie spät ist ___?',
     o: ['man', 'einem', 'es'],
     a: 2,
-    f: 'Время — классическое безличное предложение. <b>Es ist 7 Uhr.</b> Дословно: «оно есть семь часов».'
+    f: 'Время: классическое безличное предложение. <b>Es ist 7 Uhr.</b> Дословно: “оно есть семь часов”.'
   },
   {
     q: 'Man kann nicht nur das tun, was ___ Spaß macht.',
     o: ['man', 'einem', 'einen'],
     a: 1,
-    f: 'Вопрос «кому доставляет удовольствие?» — это Dativ. Значит <b>einem</b>. Man в косвенных падежах не выживает.'
+    f: 'Вопрос “кому доставляет удовольствие?” Это Dativ. Значит <b>einem</b>. Man в косвенных падежах не выживает.'
   },
   {
     q: 'Wenn man ihn mal braucht, lässt er ___ im Stich.',
     o: ['einen', 'einem', 'man'],
     a: 0,
-    f: '«Бросает кого?» — Akkusativ. Значит <b>einen</b>. Цепочка простая: man → einen → einem.'
+    f: '“Бросает кого?” Это Akkusativ. Значит <b>einen</b>. Цепочка простая: man → einen → einem.'
   },
   {
     q: '___ hier in der Nähe eine Bushaltestelle?',
     o: ['Hat es', 'Gibt es', 'Ist man'],
     a: 1,
-    f: 'Оборот <b>es gibt</b> — «здесь есть». В вопросе он переворачивается: Gibt es…? И после него всегда Akkusativ.'
+    f: 'Оборот <b>es gibt</b>: “здесь есть”. В вопросе он переворачивается: Gibt es…? И после него всегда Akkusativ.'
   },
   {
-    q: 'Как правильно сказать «Едет много машин» без обстоятельства?',
+    q: 'Как правильно сказать “Едет много машин” без обстоятельства?',
     o: ['Fahren viele Autos.', 'Es fahren viele Autos.', 'Man fährt viele Autos.'],
     a: 1,
-    f: 'Глагол не может стоять первым в повествовательном предложении. Подкладываем <b>es</b> как подпорку — и глагол снова на втором месте.'
+    f: 'Глагол не может стоять первым в повествовательном предложении. Подкладываем <b>es</b> как подпорку, и глагол снова на втором месте.'
   },
   {
     q: 'Wie geht ___ Ihnen?',
     o: ['man', 'es', 'einen'],
     a: 1,
-    f: 'Дословно: «как идёт <b>оно</b> Вам?» Самочувствие в немецком описывается безличным es. Ответ тоже с ним: Es geht.'
+    f: 'Дословно: “как идёт <b>оно</b> Вам?” Самочувствие в немецком описывается безличным es. Ответ тоже с ним: Es geht.'
   }
 ];
 
@@ -261,7 +227,7 @@ function paintQuiz(){
     qOpts.appendChild(b);
   });
   qFb.innerHTML = '';
-  qCount.textContent = `Вопрос ${qi + 1} из ${QUESTIONS.length}`;
+  qCount.textContent = `Вопрос ${qi + 1} из ${QUESTIONS.length}`;
   qScore.textContent = `Верно: ${score}`;
   qFill.style.width = (qi / QUESTIONS.length * 100) + '%';
 }
@@ -279,7 +245,7 @@ function answer(i, btn){
   if (i === d.a) score++;
   qScore.textContent = `Верно: ${score}`;
   qFill.style.width = ((qi + 1) / QUESTIONS.length * 100) + '%';
-  qFb.innerHTML = (i === d.a ? '' : '<b>Не то. </b>') + d.f;
+  qFb.innerHTML = (i === d.a ? '' : '<b>Не то. </b>') + d.f;
 
   setTimeout(() => {
     qi++;
@@ -294,12 +260,12 @@ function finish(){
   qFinal.textContent = `${score}/${QUESTIONS.length}`;
   qCount.textContent = 'Готово';
   const v = score === QUESTIONS.length
-    ? 'Идеально. Тема закрыта — man и es тебя больше не запутают.'
+    ? 'Идеально. Тема закрыта: man и es тебя больше не запутают.'
     : score >= 6
-      ? 'Хорошо. Осталось довести до автоматизма — а это уже вопрос повторений, а не понимания.'
+      ? 'Хорошо. Осталось довести до автоматизма, а это уже вопрос повторений, а не понимания.'
       : score >= 4
-        ? 'Нормальный результат для первого раза. Прокрути урок вверх и пройди ещё раз — со второго захода почти всегда 7–8.'
-        : 'Не расстраивайся. Именно так выглядит тема, которую на курсах объяснили один раз и поехали дальше. Перечитай урок — он никуда не денется.';
+        ? 'Нормальный результат для первого раза. Прокрути урок вверх и пройди ещё раз: со второго захода почти всегда 7–8.'
+        : 'Не расстраивайся. Именно так выглядит тема, которую на курсах объяснили один раз и поехали дальше. Перечитай урок, он никуда не денется.';
   qVerdict.textContent = v;
 }
 
@@ -311,32 +277,6 @@ document.getElementById('qRetry').addEventListener('click', () => {
 });
 
 paintQuiz();
-
-/* ============================================================
-   ACCORDION
-   ============================================================ */
-document.querySelectorAll('#acc .acc__i').forEach(item => {
-  const btn = item.querySelector('.acc__btn');
-  const panel = item.querySelector('.acc__panel');
-  btn.addEventListener('click', () => {
-    const open = item.classList.contains('is-open');
-    document.querySelectorAll('#acc .acc__i.is-open').forEach(o => {
-      o.classList.remove('is-open');
-      o.querySelector('.acc__panel').style.height = '0px';
-    });
-    if (!open) {
-      item.classList.add('is-open');
-      panel.style.height = panel.firstElementChild.offsetHeight + 'px';
-    }
-  });
-});
-addEventListener('resize', () => {
-  const open = document.querySelector('#acc .acc__i.is-open');
-  if (open) {
-    const p = open.querySelector('.acc__panel');
-    p.style.height = p.firstElementChild.offsetHeight + 'px';
-  }
-});
 
 /* ============================================================
    MAGNETIC BUTTONS (pointer-fine only)
