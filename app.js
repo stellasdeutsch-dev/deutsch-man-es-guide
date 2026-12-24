@@ -130,6 +130,7 @@ function renderWO(i){
   });
   woVerdict.innerHTML = d.verdict;
   woBtns.forEach((b, bi) => b.classList.toggle('is-on', bi === i));
+  if (window.woStage) window.woStage(i);
 }
 woBtns.forEach((b, i) => b.addEventListener('click', () => renderWO(i)));
 renderWO(0);
@@ -141,7 +142,7 @@ const ioWo = new IntersectionObserver((entries) => {
     if (!e.isIntersecting || !woAuto || reduce) return;
     woAuto = false;
     setTimeout(() => renderWO(1), 1400);
-    setTimeout(() => renderWO(2), 3200);
+    setTimeout(() => renderWO(2), 4200);
   });
 }, { threshold: 0.5 });
 if (HAS_IO) ioWo.observe(document.getElementById('wo'));
@@ -247,11 +248,16 @@ function answer(i, btn){
   qFill.style.width = ((qi + 1) / QUESTIONS.length * 100) + '%';
   qFb.innerHTML = (i === d.a ? '' : '<b>Не то. </b>') + d.f;
 
-  setTimeout(() => {
+  const next = document.createElement('button');
+  next.className = 'btn qnext';
+  next.setAttribute('aria-label', 'Weiter');
+  next.innerHTML = '<span>Weiter</span><span class="btn__ico" aria-hidden="true">→</span>';
+  next.addEventListener('click', () => {
     qi++;
     if (qi < QUESTIONS.length) paintQuiz();
     else finish();
-  }, i === d.a ? 1500 : 3000);
+  });
+  qFb.appendChild(next);
 }
 
 function finish(){
