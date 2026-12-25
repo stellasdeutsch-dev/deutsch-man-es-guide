@@ -10,9 +10,7 @@
 <meta property="og:title" content="man и es: самые тихие слова в немецком">
 <meta property="og:description" content="Немец не терпит пустого стула. Кто-то должен сидеть. Разбор man и es за 7 минут.">
 <meta property="og:type" content="article">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="assets/fonts/fonts.css" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=2">
 <style data-polish>
 /* --- words never break, small print stays readable --- */
@@ -171,6 +169,29 @@ body{background:var(--wall),var(--bg)}
   .quiz{padding:40px}.qnext{width:max-content}.h3{font-size:40px}
 }
 /* == end == */
+
+/* --- edges --- */
+/* the line mask leaves room for descenders */
+.hero__title{display:grid}
+.hero__title .l{padding:.16em 0 .22em;margin:-.16em 0 -.22em}
+/* Mann and man stay on one line */
+.wm__w u::after{bottom:.14em}
+@media (max-width:380px){.wm{gap:8px;flex-wrap:nowrap}.wm__w{font-size:clamp(33px,10.6vw,40px)}.wm__box{padding-left:10px;padding-right:10px}}
+@media (max-width:374px){
+  .topbar .btn{padding:6px 6px 6px 12px;gap:8px;font-size:13px}.topbar .btn span:first-child{white-space:nowrap}
+  .hero__title{font-size:34px}
+  .viz{padding-left:14px;padding-right:14px}.uses{gap:6px}.use{padding:12px 6px 12px 10px}.use__k{letter-spacing:0;font-size:13px}.use__d{font-size:15px}
+  .seats{gap:0 6px;font-size:14px}.seat .wd{padding:.52em .5em}.wo{padding-left:8px;padding-right:8px}
+}
+/* tablet: the ghost shows its face above the seat */
+@media (min-width:600px) and (max-width:899px){
+  .hero__blob.film{height:372px}.film .scene{width:100%;translate:-50% -37%}
+  .wo__verdict{min-height:5em}
+}
+/* the first screen keeps the page column, the film gets its half */
+@media (min-width:900px){.hero__stage{padding-inline:max(40px,calc((100% - 1280px)/2));grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:0 32px}.hero__title{font-size:min(6.4vw,90px)}}
+@media (min-width:900px) and (max-width:1279px){.hero__stats{gap:10px}.wo__btn{padding:8px 14px;line-height:1.25}}
+/* --- edges end --- */
 </style>
 </head>
 <body>
